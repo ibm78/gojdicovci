@@ -35,6 +35,13 @@
       for(const entry of items)cards.append(window.GojdicovciRepertoireShell.createCard(entry,'contents-song-'+index+'-'+cards.children.length));
       root.append(section);
       const link=document.createElement('a');link.href='#'+section.id;link.textContent=letter;link.setAttribute('aria-label','Prejsť na '+heading.textContent);alphabet.append(link);
+      link.addEventListener('click',event=>{
+        event.preventDefault();
+        updateOffset();
+        // Measure the heading itself so its margin cannot hide the letter under the sticky toolbar.
+        const top=window.scrollY+heading.getBoundingClientRect().top-toolbar.getBoundingClientRect().height-8;
+        window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+      });
     }
     if(!entries.length){const empty=document.createElement('p');empty.textContent='V repertoári zatiaľ nie sú žiadne skladby.';root.append(empty);}
     document.getElementById('contents-count').textContent='Počet skladieb: '+entries.length;
