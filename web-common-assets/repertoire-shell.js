@@ -1,10 +1,8 @@
 'use strict';
 
 (() => {
-  function mount() {
-    const root=document.getElementById('repertoire-root');
-    if (!root || root.dataset.shellReady==='1') return;
-    const data=JSON.parse(document.getElementById('repertoire-data').textContent);
+  function createCard(data,titleId='repertoire-song-title') {
+    const root=document.createElement('div');
     const linkUrl=value=>{
       const url=new URL(value,location.href);
       if (!['https:','http:','file:'].includes(url.protocol)) throw Error('Neplatný odkaz skladby.');
@@ -20,6 +18,8 @@
 <a class="play alpha-play versioned-play" target="_blank" rel="noopener" aria-label="Ukáž a prehraj v alphaTab – v2" title="Ukáž a prehraj v alphaTab – v2"><span class="icon play-icon" aria-hidden="true"></span><span class="player-version" aria-hidden="true">v2</span></a>
 </nav></article>`;
     root.querySelector('h2').textContent=data.title;
+    root.querySelector('h2').id=titleId;
+    root.querySelector('article').setAttribute('aria-labelledby',titleId);
     root.querySelector('nav').setAttribute('aria-label',data.title);
     if (data.composer) {
       const author=document.createElement('p');author.textContent=data.composer;
@@ -29,8 +29,15 @@
     download.href=pdf;download.download=data.pdfName;
     root.querySelector('a.play:not(.alpha-play)').href=player;
     root.querySelector('a.alpha-play').href=playerAlpha;
+    return root.firstElementChild;
+  }
+  function mount() {
+    const root=document.getElementById('repertoire-root');
+    if (!root || root.dataset.shellReady==='1') return;
+    const data=JSON.parse(document.getElementById('repertoire-data').textContent);
+    root.replaceChildren(createCard(data));
     root.dataset.shellReady='1';
   }
-  window.GojdicovciRepertoireShell={mount};
+  window.GojdicovciRepertoireShell={mount,createCard};
   mount();
 })();

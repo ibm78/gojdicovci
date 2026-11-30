@@ -1,4 +1,11 @@
 * { box-sizing: border-box; }
+  .external-browser-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: .5rem; background: rgba(0,0,0,.5); }
+  .external-browser-dialog { width: min(28rem,100%); max-height: calc(100dvh - 1rem); overflow: auto; padding: 1rem; border: 1px solid #53735f; border-radius: .75rem; background: #fff; color: #203a30; box-shadow: 0 4px 20px #0004; }
+  .external-browser-dialog h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
+  .external-browser-dialog p { margin: 0 0 .75rem; font-size: 1rem; }
+  .external-browser-dialog label { display: block; font-size: .85rem; }
+  .external-browser-dialog input { width: 100%; padding: .4rem; margin: .25rem 0 .75rem; font: inherit; font-size: 16px; border: 1px solid #53735f; border-radius: .4rem; }
+  .external-browser-dialog button { display: block; margin-left: auto; padding: .4rem .8rem; font: inherit; color: #203a30; border: 1px solid #53735f; border-radius: .5rem; background: #fff; cursor: pointer; }
   body { margin: 0; background: transparent; color: #203a30; font: 1rem/1.5 "DM Sans", system-ui, sans-serif; }
   main { max-width: 58rem; margin: auto; padding: 1rem 1rem .25rem; display: grid; gap: 1rem; }
   article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(.5rem, 3vw, 1.25rem); background: white; border: 1px solid #d9e0d6; border-left: .35rem solid #25513d; border-radius: .75rem; padding: clamp(1rem, 4vw, 2rem); }
