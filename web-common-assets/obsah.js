@@ -16,7 +16,18 @@
     sort.replaceWith(radios);sort=radios;
   }
   const collator=new Intl.Collator('sk',{sensitivity:'base',numeric:true});
-  const updateOffset=()=>document.documentElement.style.setProperty('--contents-toolbar-height',toolbar.getBoundingClientRect().height+'px');
+  // A short final group needs extra scroll room inside the embedded document.
+  const scrollSpace=document.createElement('div');
+  scrollSpace.id='contents-scroll-space';scrollSpace.setAttribute('aria-hidden','true');
+  scrollSpace.style.cssText='height:0;pointer-events:none;overflow:hidden';
+  root.after(scrollSpace);
+  const updateOffset=()=>{
+    const toolbarHeight=toolbar.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--contents-toolbar-height',toolbarHeight+'px');
+    const lastHeading=root.querySelector('.contents-group:last-of-type>h2');
+    const needed=lastHeading ? lastHeading.getBoundingClientRect().top-toolbarHeight-8+window.innerHeight-scrollSpace.getBoundingClientRect().top : 0;
+    scrollSpace.style.height=Math.max(0,Math.ceil(needed))+'px';
+  };
   function render() {
     const byAuthor=[...sort.querySelectorAll('input[type="radio"]')].find(input=>input.checked)?.value==='composer';
     const key=entry=>byAuthor?(entry.composer || ''):entry.title;
@@ -51,5 +62,6 @@
   sort.addEventListener('change',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
   render();
   window.addEventListener('resize',updateOffset);
-  if(window.ResizeObserver)new ResizeObserver(updateOffset).observe(toolbar);
+  if(window.ResizeObserver){const observer=new ResizeObserver(updateOffset);observer.observe(toolbar);observer.observe(root);}
+  document.fonts?.ready.then(updateOffset);
 })();

@@ -5,7 +5,7 @@
 #contents-sort label{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;cursor:pointer}
 #contents-sort input{margin:0;accent-color:#25513d}
 #contents-count{margin-left:auto;font-size:.85rem}
-#contents-alphabet{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem}
+#contents-alphabet{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.65rem;padding-top:.65rem;border-top:1px solid #d9e0d6}
 #contents-alphabet a{width:2rem;height:2rem;border-radius:.4rem;font-size:.9rem;font-weight:700}
 #contents-root{display:block}
 .contents-group{scroll-margin-top:calc(var(--contents-toolbar-height) + .75rem);margin-bottom:1.75rem}
