@@ -28,3 +28,5 @@
 @media(prefers-reduced-motion:reduce){#contents-alphabet-intro{display:none}#contents-alphabet.contents-intro-running a{visibility:visible}}
 
 @keyframes contents-alphabet-hint-arrive{from{transform:translateX(-50%) translate(0,0)}to{transform:translateX(-50%) translate(calc(-1 * var(--intro-x)),calc(-1 * var(--intro-y)))}}
+
+@media(max-width:767px){.contents-alphabet-hint{font-size:3rem}}
