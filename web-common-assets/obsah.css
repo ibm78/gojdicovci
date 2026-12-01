@@ -10,5 +10,9 @@
 #contents-root{display:block}
 .contents-group{scroll-margin-top:calc(var(--contents-toolbar-height) + .75rem);margin-bottom:1.75rem}
 .contents-group>h2{font-size:1.5rem;margin:.5rem 0 .75rem}
-.contents-cards{display:grid;gap:1rem}
+.contents-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.contents-cards>article{min-width:0}
+@media(max-width:767px){.contents-cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){#contents-root{padding:.75rem .4rem}.contents-cards{gap:.65rem}#contents-toolbar{padding:.5rem}.contents-group>h2{font-size:1.25rem}#contents-count{margin-left:0}}
+
+.contents-initial-highlight{color:#c40000}
