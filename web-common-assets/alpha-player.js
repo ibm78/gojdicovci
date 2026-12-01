@@ -6,7 +6,7 @@
   if (!window.GojdicovciI18n) {
     await new Promise((resolve,reject) => {
       const script = document.createElement('script');
-      const url = new URL('player-i18n.js',assetRoot);
+      const url = new URL('i18n.js',assetRoot);
       url.searchParams.set('v',Date.now().toString());
       script.src = url.href;
       script.onload = resolve;

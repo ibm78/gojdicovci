@@ -1,11 +1,22 @@
 'use strict';
 
-(() => {
+(async () => {
+  const assetScript=document.currentScript?.src || new URL("web-common-assets/repertoire-shell.js",location.href).href;
+  if(!window.GojdicovciI18n){
+    const root=new URL('.',assetScript);
+    await (window.__gojdicovciI18nReady ||= new Promise((resolve,reject)=>{
+      const script=document.createElement('script');const url=new URL('i18n.js',root);
+      url.searchParams.set('_fresh',Date.now().toString());script.src=url.href;
+      script.onload=resolve;script.onerror=()=>reject(new Error(script.src));document.head.append(script);
+    }));
+  }
+  const t=window.GojdicovciI18n.text;
+
   function createCard(data,titleId='repertoire-song-title') {
     const root=document.createElement('div');
     const linkUrl=value=>{
       const url=new URL(value,location.href);
-      if (!['https:','http:','file:'].includes(url.protocol)) throw Error('Neplatný odkaz skladby.');
+      if (!['https:','http:','file:'].includes(url.protocol)) throw Error(t('errorLink'));
       return url.href;
     };
     // Validate every link before inserting a partially built card.
@@ -13,10 +24,11 @@
     root.innerHTML=`<article aria-labelledby="repertoire-song-title">
 <div class="song-info"><h2 id="repertoire-song-title"></h2></div>
 <nav>
-<a data-download aria-label="Stiahnuť PDF" title="Stiahnuť PDF"><span class="icon download-icon" aria-hidden="true"></span></a>
-<a class="play versioned-play" target="_blank" rel="noopener" aria-label="Ukáž a prehraj – v1" title="Ukáž a prehraj – v1"><span class="icon play-icon" aria-hidden="true"></span><span class="player-version" aria-hidden="true">v1</span></a>
-<a class="play alpha-play versioned-play" target="_blank" rel="noopener" aria-label="Ukáž a prehraj v alphaTab – v2" title="Ukáž a prehraj v alphaTab – v2"><span class="icon play-icon" aria-hidden="true"></span><span class="player-version" aria-hidden="true">v2</span></a>
+<a data-download data-i18n-aria="downloadPdf" data-i18n-title="downloadPdf"><span class="icon download-icon" aria-hidden="true"></span></a>
+<a class="play versioned-play" target="_blank" rel="noopener" data-i18n-aria="playerV1" data-i18n-title="playerV1"><span class="icon play-icon" aria-hidden="true"></span><span class="player-version" aria-hidden="true" data-i18n="versionV1"></span></a>
+<a class="play alpha-play versioned-play" target="_blank" rel="noopener" data-i18n-aria="playerV2" data-i18n-title="playerV2"><span class="icon play-icon" aria-hidden="true"></span><span class="player-version" aria-hidden="true" data-i18n="versionV2"></span></a>
 </nav></article>`;
+    window.GojdicovciI18n.applyBindings(root);
     root.querySelector('h2').textContent=data.title;
     root.querySelector('h2').id=titleId;
     root.querySelector('article').setAttribute('aria-labelledby',titleId);

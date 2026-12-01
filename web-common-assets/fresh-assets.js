@@ -37,12 +37,17 @@
       }
       window.__gojdicovciFresh=true;
       delete window.GojdicovciI18n;
+      delete window.__gojdicovciI18nReady;
       document.open();
       document.write('<!doctype html>\n'+parsed.documentElement.outerHTML);
       document.close();
     } catch (error) {
       window.__gojdicovciRefreshing=false;
-      console.error('Gojdičovci: obnovenie súborov zlyhalo.',error);
+      if(!window.GojdicovciI18n){
+        try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=freshUrl('web-common-assets/i18n.js');script.onload=resolve;script.onerror=reject;document.head.append(script);});}catch{}
+      }
+      const t=key=>window.GojdicovciI18n?.text(key) || key;
+      console.error(t('logRefresh'),error);
       let status=document.getElementById('error');
       if (!status) {
         status=document.createElement('p');
@@ -51,7 +56,7 @@
         (document.querySelector('main') || document.body).prepend(status);
       }
       status.hidden=false;
-      status.textContent='Aktuálny obsah sa nepodarilo načítať. Skontrolujte internet a obnovte stránku.';
+      status.textContent=t('errorFreshContent');
     }
   }
   // Let the first document finish initialization before replacing it.

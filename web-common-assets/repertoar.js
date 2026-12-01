@@ -1,21 +1,32 @@
 'use strict';
-(() => {
+(async () => {
+  const assetScript=document.currentScript?.src || new URL("web-common-assets/repertoar.js",location.href).href;
+  if(!window.GojdicovciI18n){
+    const root=new URL('.',assetScript);
+    await (window.__gojdicovciI18nReady ||= new Promise((resolve,reject)=>{
+      const script=document.createElement('script');const url=new URL('i18n.js',root);
+      url.searchParams.set('_fresh',Date.now().toString());script.src=url.href;
+      script.onload=resolve;script.onerror=()=>reject(new Error(script.src));document.head.append(script);
+    }));
+  }
+  const t=window.GojdicovciI18n.text;
+
 if (!window.__gojdicovciFresh && !window.__gojdicovciRefreshing && location.protocol!=='file:') {
   const loader=document.createElement('script');
-  loader.src=new URL('fresh-assets.js?_fresh='+Date.now()+'-'+Math.random().toString(36).slice(2),document.currentScript.src).href;
+  loader.src=new URL('fresh-assets.js?_fresh='+Date.now()+'-'+Math.random().toString(36).slice(2),assetScript).href;
   document.head.append(loader);
 }
 
 // Load the same icon font as the players, with a fresh URL on every opening.
 // Keep the CSS-drawn icons if loading fails.
 if (window.FontFace && document.fonts) {
-  const fontUrl=new URL('webPlayer.ttf',document.currentScript.src);
+  const fontUrl=new URL('webPlayer.ttf',assetScript);
   fontUrl.searchParams.set('_fresh',Date.now()+'-'+Math.random().toString(36).slice(2));
   const font=new FontFace('webPlayerRepertoire','url('+JSON.stringify(fontUrl.href)+')');
   font.load().then(loaded => {
     document.fonts.add(loaded);
     document.documentElement.classList.add('repertoire-font-ready');
-  }).catch(error => console.warn('Gojdičovci: písmo ikon repertoára sa nenačítalo.',error));
+  }).catch(error => console.warn(t('logRepertoireFont'),error));
 }
 
 function enhanceLinks(root=document) {
@@ -75,10 +86,9 @@ async function guardPlayerLaunch(event) {
   const previousFocus=document.activeElement;
   const overlay=document.createElement('div');
   overlay.id='external-browser-popup';overlay.className='external-browser-overlay';
-  overlay.innerHTML='<div class="external-browser-dialog" role="alertdialog" aria-modal="true" aria-labelledby="external-browser-title" aria-describedby="external-browser-message"><h3 id="external-browser-title">Otvorte externý prehliadač</h3><p id="external-browser-message"></p><label for="external-browser-url">Adresa stránky</label><input id="external-browser-url" readonly><button type="button">Zavrieť</button></div>';
-  overlay.querySelector('p').textContent=copied
-    ? 'Pre správne fungovanie stránky ju otvorte v externom internetovom prehliadači. Do schránky bola skopírovaná adresa, ktorú vložte do internetového prehliadača.'
-    : 'Pre správne fungovanie stránky ju otvorte v externom internetovom prehliadači. Adresu sa nepodarilo skopírovať automaticky. Skopírujte ju z poľa nižšie a vložte do internetového prehliadača.';
+  overlay.innerHTML='<div class="external-browser-dialog" role="alertdialog" aria-modal="true" aria-labelledby="external-browser-title" aria-describedby="external-browser-message"><h3 id="external-browser-title" data-i18n="externalTitle"></h3><p id="external-browser-message"></p><label for="external-browser-url" data-i18n="pageAddress"></label><input id="external-browser-url" readonly><button type="button" data-i18n="dismiss"></button></div>';
+  window.GojdicovciI18n.applyBindings(overlay);
+  overlay.querySelector('p').textContent=t(copied?'externalCopied':'externalNotCopied');
   const field=overlay.querySelector('input'),close=overlay.querySelector('button');
   field.value=externalBrowserAddress;
   const background=document.querySelector('main'),wasInert=background?.inert;
@@ -96,5 +106,10 @@ async function guardPlayerLaunch(event) {
 
 
 window.GojdicovciRepertoire={enhanceLinks};
+if(!document.getElementById('contents-data') && document.querySelector('a.play'))document.title=t('repertoireTitle');
+const repertoireRoot=document.getElementById('repertoire-root') || (!document.getElementById('contents-data')?document.querySelector('main'):null);if(repertoireRoot)repertoireRoot.setAttribute('aria-label',t('repertoireAria'));
+for(const link of document.querySelectorAll('a.play')){const key=link.classList.contains('alpha-play')?'playerV2':'playerV1';link.title=t(key);link.setAttribute('aria-label',t(key));}
+for(const label of document.querySelectorAll('.player-version'))label.textContent=t(label.closest('.alpha-play')?'versionV2':'versionV1');
+for(const link of document.querySelectorAll('a[download]')){link.title=t('downloadPdf');link.setAttribute('aria-label',t('downloadPdf'));}
 enhanceLinks();
 })();

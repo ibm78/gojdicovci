@@ -6,7 +6,7 @@
     if (!root || root.dataset.shellReady==='1') return;
     const data=JSON.parse(document.getElementById('song-data').textContent);
     const source=document.getElementById('player-score-source');
-    if (!source) throw Error('Chýba partitúra skladby.');
+    if (!source) throw Error(window.GojdicovciI18n?.text('errorMissingScore') || 'errorMissingScore');
     // Only the fixed structure is HTML. Song metadata is inserted as text.
     root.innerHTML=`
 <section id="nacvik"><h3></h3>
