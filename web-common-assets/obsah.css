@@ -21,7 +21,7 @@
 #contents-alphabet.contents-intro-running a{visibility:hidden}
 #contents-alphabet-intro{position:fixed;inset:0;z-index:100;pointer-events:none}
 #contents-alphabet-intro>a{position:absolute;pointer-events:auto;font-size:.9rem;font-weight:700;background:#fff;animation:contents-alphabet-arrive 2s ease-in-out both,contents-alphabet-highlight 3.1s linear both}
-.contents-alphabet-hint{position:absolute;left:50%;top:var(--intro-hint-top);transform:translateX(-50%);width:max-content;max-width:calc(100% - 2rem);text-align:center;font-size:5rem;font-weight:700;color:#a60000;padding:.35rem .65rem;background:rgba(255,255,255,.95);border-radius:.5rem;animation:contents-alphabet-hint-arrive 2s ease-in-out both,contents-alphabet-hint 3.1s linear both}
+.contents-alphabet-hint{position:absolute;left:var(--intro-hint-left,50%);top:var(--intro-hint-top);transform:translateX(-50%);width:max-content;max-width:calc(100% - 2rem);text-align:center;font-size:5rem;font-weight:700;color:#a60000;padding:.35rem .65rem;background:rgba(255,255,255,.95);border-radius:.5rem;animation:contents-alphabet-hint-arrive 2s ease-in-out both,contents-alphabet-hint 3.1s linear both}
 @keyframes contents-alphabet-arrive{from{transform:translate(var(--intro-x),var(--intro-y))}to{transform:translate(0,0)}}
 @keyframes contents-alphabet-highlight{0%,100%{box-shadow:0 2px 8px #0003}3.225806%{box-shadow:0 2px 8px #0003,0 0 0 4px rgba(235,35,35,.95),0 0 24px 8px rgba(235,35,35,.8)}}
 @keyframes contents-alphabet-hint{0%,100%{opacity:0}3.225806%{opacity:1}}

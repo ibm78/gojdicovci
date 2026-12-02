@@ -54,9 +54,31 @@
     scrollSpace.style.height=Math.max(0,Math.ceil(needed))+'px';
   };
   let finishIntro=()=>{};
-  function startAlphabetIntro(){
+  function visibleIntroArea(){
+    if(window.self===window.top){
+      const view=window.visualViewport;
+      return Promise.resolve(view?.width>0 && view?.height>0 ? {left:view.offsetLeft,top:view.offsetTop,width:view.width,height:view.height} : {left:0,top:0,width:window.innerWidth,height:window.innerHeight});
+    }
+    if(!window.IntersectionObserver)return Promise.resolve(null);
+    // intersectionRect is in this frame's coordinates and is clipped by ancestor viewports.
+    // rootBounds can be null across origins; no parent DOM access is needed.
+    return new Promise(resolve=>{
+      const probe=document.createElement('div');probe.setAttribute('aria-hidden','true');
+      probe.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;z-index:-1';document.body.append(probe);
+      const stop=()=>{observer.disconnect();probe.remove();window.removeEventListener('pagehide',cancel);};
+      const cancel=()=>{stop();resolve(null);};
+      const observer=new IntersectionObserver(entries=>{
+        const entry=entries[entries.length-1],rect=entry?.intersectionRect;
+        if(entry?.isIntersecting && rect?.width>0 && rect?.height>0){const area={left:rect.left,top:rect.top,width:rect.width,height:rect.height};stop();resolve(area);}
+      },{root:null,threshold:[0]});
+      window.addEventListener('pagehide',cancel,{once:true});observer.observe(probe);
+    });
+  }
+  async function startAlphabetIntro(){
     if(window.__gojdicovciAlphabetIntroShown || !alphabet.children.length ||
       (location.protocol!=='file:' && !window.__gojdicovciFresh) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const area=await visibleIntroArea();
+    if(!area || window.__gojdicovciAlphabetIntroShown || !alphabet.isConnected)return;
     const buttons=[...alphabet.querySelectorAll('a')],rects=buttons.map(button=>button.getBoundingClientRect());
     if(rects.some(rect=>!rect.width || !rect.height))return;
     window.__gojdicovciAlphabetIntroShown=true;
@@ -64,9 +86,10 @@
     const top=Math.min(...rects.map(rect=>rect.top)),bottom=Math.max(...rects.map(rect=>rect.bottom));
     const overlay=document.createElement('div');overlay.id='contents-alphabet-intro';
     overlay.setAttribute('role','group');overlay.setAttribute('aria-label',t('alphabetAria'));
-    overlay.style.setProperty('--intro-x',((window.innerWidth-(right-left))/2-left)+'px');
-    overlay.style.setProperty('--intro-y',((window.innerHeight-(bottom-top))/2-top-20)+'px');
-    overlay.style.setProperty('--intro-hint-top',(window.innerHeight/2+(bottom-top)/2-8)+'px');
+    overlay.style.setProperty('--intro-x',(area.left+(area.width-(right-left))/2-left)+'px');
+    overlay.style.setProperty('--intro-y',(area.top+(area.height-(bottom-top))/2-top-20)+'px');
+    overlay.style.setProperty('--intro-hint-left',(area.left+area.width/2)+'px');
+    overlay.style.setProperty('--intro-hint-top',(area.top+area.height/2+(bottom-top)/2-8)+'px');
     let timer;
     finishIntro=()=>{
       clearTimeout(timer);overlay.remove();alphabet.classList.remove('contents-intro-running');

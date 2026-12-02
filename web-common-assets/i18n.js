@@ -9,7 +9,7 @@
   }
   // Všetky statické texty webového rozhrania upravujte tu. Výrazy v {zátvorkách} zachovajte.
   const messages = {
-    alphabetIntroHint: 'Stlačte začiatočné písmeno',
+    alphabetIntroHint: 'Vyberte si prvé písmeno v názve skladby',
     repertoireTitle: "Repertoár – Gojdičovci",
     repertoireAria: "Repertoár zboru",
     contentsTitle: "Obsah repertoára – Gojdičovci",
