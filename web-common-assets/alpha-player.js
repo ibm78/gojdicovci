@@ -292,6 +292,7 @@
     api.scrollToCursor();
   };
   byId('previous-bar').onclick = () => skipBars(1);
+  byId('previous-two-bars').onclick = () => skipBars(2);
   byId('previous-three-bars').onclick = () => skipBars(3);
   byId('floating-reset').onclick = () => {
     if (!api.isReadyForPlayback || !api.score?.masterBars.length) return;
@@ -308,7 +309,7 @@
     byId('speed').textContent = t('tempoValue',{percent:event.target.value,bpm:Math.round(bpm*api.playbackSpeed)});
   };
   api.playerPositionChanged.on(event => {
-    i18n.updateBarJump(1+Math.max(0,api.score?.masterBars.findLastIndex(bar=>bar.start<=event.currentTick) ?? 0));
+    i18n.updateBarJump(1+Math.max(0,api.score?.masterBars.findLastIndex(bar=>bar.start<=event.currentTick) ?? 0),event.endTime>0?event.currentTime/event.endTime:undefined);
     const bars = api.score?.masterBars;
     if (!bars?.length) return;
     byId('position').value = event.currentTick;

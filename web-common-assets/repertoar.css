@@ -39,3 +39,16 @@
     nav { gap: .25rem; }
     a { width: 2.75rem; height: 2.75rem; }
   }
+
+/* Card actions: v1 spans the first row; v2 and PDF form the second row. */
+article>nav{display:grid;grid-template-columns:repeat(2,3rem)}
+article>nav>a.play:not(.alpha-play){grid-column:1 / -1;grid-row:1;width:100%}
+article>nav>a.alpha-play{grid-column:1;grid-row:2}
+article>nav>a:not(.play){grid-column:2;grid-row:2}
+@media(max-width:480px){article>nav{grid-template-columns:repeat(2,2.75rem)}}
+
+article>nav{gap:.65rem;margin:.5rem 0 .5rem .5rem}
+@media(max-width:480px){article>nav{gap:.5rem;margin:.4rem 0 .4rem .4rem}}
+
+a.play.alpha-play{background:white;color:#203a30;border-color:#25513d}
+a.play.alpha-play:hover{background:#e9f0ea}

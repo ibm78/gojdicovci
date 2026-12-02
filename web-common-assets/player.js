@@ -266,7 +266,7 @@
     position.value=value;
     const bar=1+Math.max(0,bars.findLastIndex(start=>start<=value));
     highlightMeasure(playing ? bar : 0);
-    i18n.updateBarJump(bar);
+    i18n.updateBarJump(bar,length>0?value/length:0);
     const changedBar = bar !== currentBar;
     if (changedBar) {
       currentBar = bar;
@@ -415,6 +415,7 @@
     seek(bars[Math.max(0, barIndex - count)]);
   };
   byId('previous-bar').onclick = () => skipBars(1);
+  byId('previous-two-bars').onclick = () => skipBars(2);
   byId('previous-three-bars').onclick = () => skipBars(3);
   byId('floating-reset').onclick = () => seek(0);
   i18n.installBarJump({

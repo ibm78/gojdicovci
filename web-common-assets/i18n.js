@@ -43,6 +43,7 @@
     reset: 'Od začiatku',
     stop: '⏹ Zastaviť',
     previousBar: 'Predchádzajúci takt',
+    previousTwoBars: 'Naspäť o 2 takty',
     previousThreeBars: 'Dozadu o 3 takty',
     jumpToBar: 'Preskočiť do taktu',
     barField: 'Takt',
@@ -181,7 +182,7 @@
   }
   let barJumpTotal=()=>0;
   let barJumpNumbers=()=>[];
-  function updateBarJump(current) {
+  function updateBarJump(current,progress) {
     const button=document.getElementById('floating-bar');
     if (!button) return;
     let currentLabel=button.querySelector('.bar-jump-current');
@@ -193,7 +194,19 @@
       totalLabel.className='bar-jump-total';
       button.replaceChildren(currentLabel,totalLabel);
     }
+    let ring=button.querySelector('.bar-progress-value');
+    if(!ring){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');svg.classList.add('bar-progress-ring');
+      for(const className of ['bar-progress-track','bar-progress-value']){
+        const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circle.setAttribute('cx','50');circle.setAttribute('cy','50');circle.setAttribute('r','46');circle.setAttribute('pathLength','100');circle.classList.add(className);svg.append(circle);
+      }
+      button.prepend(svg);ring=svg.querySelector('.bar-progress-value');
+    }
     const total=barJumpTotal();
+    const fraction=Number.isFinite(progress)?Math.min(1,Math.max(0,progress)):(total?Math.min(1,Math.max(0,(current-1)/total)):0);
+    ring.style.strokeDashoffset=String(100-fraction*100);
     const printed=barJumpNumbers()[current-1] ?? current;
     currentLabel.textContent=String(printed);
     totalLabel.textContent=total ? String(total) : '–';
@@ -211,10 +224,11 @@
     floating.querySelector('#floating-reset').before(button);
     // Row-major DOM order also matches keyboard navigation across the two columns.
     floating.append(...[
-      floating.querySelector('#floating-reset'),
-      floating.querySelector('[data-close-player],a.return-link'),
-      floating.querySelector('#previous-bar'),
       button,
+      floating.querySelector('#previous-bar'),
+      floating.querySelector('[data-close-player],a.return-link'),
+      floating.querySelector('#previous-two-bars'),
+      floating.querySelector('#floating-reset'),
       floating.querySelector('#previous-three-bars'),
       floating.querySelector('#floating-play')
     ].filter(Boolean));
@@ -389,6 +403,13 @@
         previous.before(three);
       }
       makeSkip(three,3,'previousThreeBars');
+      let two=document.getElementById('previous-two-bars');
+      if(!two){two=document.createElement('button');two.id='previous-two-bars';two.type='button';three.before(two);}
+      makeSkip(two,2,'previousTwoBars');
+      if(!two.dataset.fallbackBound){
+        two.dataset.fallbackBound='1';
+        two.addEventListener('click',()=>{if(!two.onclick){previous.click();previous.click();}});
+      }
       // Older cached player scripts only wire the original controls. Delegate
       // to those controls when no current player handler has been installed.
       if (!three.dataset.fallbackBound) {

@@ -82,3 +82,15 @@ body.embed #nacvik{margin:1rem 0}
   #floating-controls:not([hidden]),#floating-controls:not([hidden]) :is(button,.return-link){animation:none}
 }
 body.following{padding-bottom:100vh}
+
+#floating-controls #floating-play{grid-column:2}
+
+#floating-controls #floating-bar{grid-column:1 / -1;width:6.5rem;height:6.5rem;font-size:2.7rem;gap:.22rem}
+#floating-bar .bar-jump-total{font-size:1.5rem}
+
+#floating-controls #floating-bar{position:relative;font-size:2rem;gap:.2rem}
+#floating-bar .bar-jump-total{font-size:1rem}
+#floating-bar .bar-progress-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:rotate(-90deg)}
+.bar-progress-ring circle{fill:none;stroke-width:4}
+.bar-progress-track{stroke:rgba(255,255,255,.25)}
+.bar-progress-value{stroke:#a8e6bf;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round}
