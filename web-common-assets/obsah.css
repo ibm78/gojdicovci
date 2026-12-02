@@ -1,5 +1,6 @@
 :root{--contents-toolbar-height:8rem}
-#contents-toolbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.98);border-bottom:1px solid #d9e0d6;padding:.65rem max(.75rem,calc((100% - 56rem)/2));box-shadow:0 2px 6px #0001}
+body{padding-top:var(--contents-toolbar-height)}
+#contents-toolbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.98);border-bottom:1px solid #d9e0d6;padding:.65rem max(.75rem,calc((100% - 56rem)/2));box-shadow:0 2px 6px #0001}
 .contents-options{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 #contents-sort{display:inline-flex;align-items:center;gap:.8rem}
 #contents-sort label{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;cursor:pointer}
