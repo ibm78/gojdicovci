@@ -86,10 +86,10 @@ async function guardPlayerLaunch(event) {
   const previousFocus=document.activeElement;
   const overlay=document.createElement('div');
   overlay.id='external-browser-popup';overlay.className='external-browser-overlay';
-  overlay.innerHTML='<div class="external-browser-dialog" role="alertdialog" aria-modal="true" aria-labelledby="external-browser-title" aria-describedby="external-browser-message"><h3 id="external-browser-title" data-i18n="externalTitle"></h3><p id="external-browser-message"></p><label for="external-browser-url" data-i18n="pageAddress"></label><input id="external-browser-url" readonly><button type="button" data-i18n="dismiss"></button></div>';
+  overlay.innerHTML='<div class="external-browser-dialog" role="alertdialog" aria-modal="true" aria-labelledby="external-browser-title" aria-describedby="external-browser-message"><h3 id="external-browser-title" data-i18n="externalTitle"></h3><p id="external-browser-message"></p><label for="external-browser-url" data-i18n="pageAddress"></label><textarea id="external-browser-url" rows="3" readonly></textarea><button type="button" data-i18n="dismiss"></button></div>';
   window.GojdicovciI18n.applyBindings(overlay);
   overlay.querySelector('p').textContent=t(copied?'externalCopied':'externalNotCopied');
-  const field=overlay.querySelector('input'),close=overlay.querySelector('button');
+  const field=overlay.querySelector('#external-browser-url'),close=overlay.querySelector('button');
   field.value=externalBrowserAddress;
   const background=document.querySelector('main'),wasInert=background?.inert;
   if(background)background.inert=true;

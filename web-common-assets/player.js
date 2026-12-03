@@ -443,6 +443,8 @@
   byId('speed').textContent=t('tempoValue',{percent:tempo.value,bpm});
   draw(0);
   play.disabled = floatingPlay.disabled = false;
+  play.classList.add('play-ready-highlight');
+  play.addEventListener('animationend',()=>play.classList.remove('play-ready-highlight'),{once:true});
 
 })().catch(error => {
   console.error(error);

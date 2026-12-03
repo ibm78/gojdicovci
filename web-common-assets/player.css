@@ -94,3 +94,7 @@ body.following{padding-bottom:100vh}
 .bar-progress-ring circle{fill:none;stroke-width:4}
 .bar-progress-track{stroke:rgba(255,255,255,.25)}
 .bar-progress-value{stroke:#a8e6bf;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round}
+
+#play.play-ready-highlight{animation:play-ready-highlight 3.1s linear 1}
+@keyframes play-ready-highlight{0%,100%{box-shadow:0 2px 8px #0003}3.225806%{box-shadow:0 2px 8px #0003,0 0 0 4px rgba(235,35,35,.95),0 0 24px 8px rgba(235,35,35,.8)}}
+@media(prefers-reduced-motion:reduce){#play.play-ready-highlight{animation:none}}

@@ -30,3 +30,5 @@ body{padding-top:var(--contents-toolbar-height)}
 
 @keyframes contents-alphabet-hint-arrive{from{transform:translateX(-50%) translate(0,0)}to{transform:translateX(-50%) translate(calc(-1 * var(--intro-x)),calc(-1 * var(--intro-y)))}}
 
+
+@media(min-width:768px){.contents-cards>article{padding:10px}}
