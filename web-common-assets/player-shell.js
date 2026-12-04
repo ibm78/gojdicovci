@@ -31,7 +31,7 @@
     source.remove();
     if (data.pianoSamples?.length) {
       const paragraph=document.createElement('p'),link=document.createElement('a');
-      link.href='web-common-assets/klavir/LICENCIA.md';link.target='_blank';link.rel='noopener';link.dataset.i18n='pianoLicense';
+      link.href='web-common-assets/klavir-salamander/LICENCIA.md';link.target='_blank';link.rel='noopener';link.dataset.i18n='pianoLicense';
       paragraph.append(link);root.querySelector('footer').before(paragraph);
     }
     const floating=document.createElement('div');

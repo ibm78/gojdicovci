@@ -12,7 +12,7 @@
 <p id="player-seek-hint"></p>
 <div class="sheet alpha-sheet" data-i18n-aria="score"><div id="alpha-score"></div></div>
 </section>
-<p><a href="web-common-assets/alphatab/LICENSE" target="_blank" rel="noopener" data-i18n="alphaLicense"></a> · <a href="web-common-assets/alphatab/soundfont/LICENSE" target="_blank" rel="noopener" data-i18n="alphaSoundLicense"></a></p>
+<p><a href="web-common-assets/alphatab/LICENSE" target="_blank" rel="noopener" data-i18n="alphaLicense"></a> · <a href="web-common-assets/klavir-salamander/LICENCIA.md" target="_blank" rel="noopener" data-i18n="alphaSoundLicense"></a></p>
 <footer id="player-dates"><small><time id="player-modified"></time><br><time id="player-loaded"></time></small></footer>`;
     root.querySelector('h3').textContent=data.title ?? document.title;
     if (data.composer) {

@@ -76,6 +76,7 @@
     </details>
     <p id="error" role="status" hidden></p>`;
   i18n.initPage('v2');
+  for(const link of document.querySelectorAll('a[data-i18n="alphaSoundLicense"],a[href*="alphatab/soundfont/LICENSE"]'))link.href=new URL('klavir-salamander/LICENCIA.md',assetRoot).href;
   const error = byId('error');
   const play = byId('play');
   const floatingPlay = byId('floating-play');
@@ -105,7 +106,7 @@
     display:{staveProfile:alphaTab.StaveProfile.Score,layoutMode:alphaTab.LayoutMode.Page},
     notation:{elements:new Map([[alphaTab.NotationElement.EffectTempo,false]])},
     player:{
-      enablePlayer:true,soundFont:libraryRoot+'soundfont/sonivox.sf2',
+      enablePlayer:true,soundFont:new URL('klavir-salamander/salamander.sf2',assetRoot).href+'?_fresh='+Date.now(),
       enableCursor:true,enableElementHighlighting:true,
       enableUserInteraction:true,enableSeekToClick:true,
       scrollElement:document.querySelector('.sheet'),
@@ -145,6 +146,7 @@
   });
   let initialScore;
   const trackStates = [];
+  let voicesMenu;
   function showTracks() {
     const selected = trackStates.filter(state => state.visible.checked).map(state => state.track);
     if (!selected.length) {
@@ -165,6 +167,7 @@
       api.changeTrackSolo([state.track],state.solo.checked);
     }
     if (api.score) api.changeTrackTranspositionPitch(api.score.tracks,Number(byId('at-transpose').value));
+    voicesMenu?.refresh();
   }
   api.scoreLoaded.on(score => {
     if (score.tracks.length !== order.length) {
@@ -213,6 +216,7 @@
       };
       byId('at-groups').append(button);
     });
+    voicesMenu?.refresh();
     byId('at-range-from').max = byId('at-range-to').max = score.masterBars.length;
     byId('at-range-to').value = score.masterBars.length;
   });
@@ -278,6 +282,11 @@
     pause:()=>{if(api.playerState===alphaTab.synth.PlayerState.Playing) api.playPause();},
     seek:bar=>{api.playbackRange=null;api.tickPosition=api.score.masterBars[bar-1].start;api.scrollToCursor();i18n.updateBarJump(bar);},
     play:()=>{if(api.playerState!==alphaTab.synth.PlayerState.Playing) return toggle();}
+  });
+  voicesMenu=i18n.installVoicesMenu({
+    tracks:()=>trackStates.map(state=>({name:state.track.name,muted:state.mute.checked,solo:state.solo.checked})),
+    toggleMute:index=>{const state=trackStates[index];state.mute.checked=!state.mute.checked;applyMix();},
+    toggleSolo:index=>{const state=trackStates[index];state.solo.checked=!state.solo.checked;if(state.solo.checked)state.mute.checked=false;applyMix();}
   });
   byId('reset').onclick = () => {
     if (!api.isReadyForPlayback || !api.score?.masterBars.length) return;

@@ -98,3 +98,23 @@ body.following{padding-bottom:100vh}
 #play.play-ready-highlight{animation:play-ready-highlight 3.1s linear 1}
 @keyframes play-ready-highlight{0%,100%{box-shadow:0 2px 8px #0003}3.225806%{box-shadow:0 2px 8px #0003,0 0 0 4px rgba(235,35,35,.95),0 0 24px 8px rgba(235,35,35,.8)}}
 @media(prefers-reduced-motion:reduce){#play.play-ready-highlight{animation:none}}
+
+#floating-controls #floating-voices{grid-column:1 / -1;width:6.5rem;height:3rem;border-radius:1rem;font-size:1rem}
+.floating-voices-menu{position:fixed;z-index:30;right:9rem;bottom:max(1rem,env(safe-area-inset-bottom));width:26rem;max-width:calc(100vw - 10rem);max-height:calc(100dvh - 2rem);overflow:auto;padding:.75rem;background:rgba(255,255,255,.98);color:#203a30;border:1px solid #53735f;border-radius:.8rem;box-shadow:0 4px 24px #0004}
+.floating-voices-menu[hidden]{display:none}
+.floating-voices-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
+.floating-voices-heading button{min-width:2.75rem;min-height:2.75rem}
+.floating-voices-list{display:grid;gap:.5rem}
+.floating-voice-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.4rem;padding:.4rem 0;border-top:1px solid #d9e0d6}
+.floating-voice-row>strong{overflow-wrap:anywhere}
+.floating-voice-row button{min-height:2.75rem;padding:.35rem .5rem}
+.floating-voice-row button[aria-pressed=true]{background:#25513d;color:#fff}
+@media(max-width:600px){.floating-voices-menu{left:.75rem;right:.75rem;top:max(.75rem,env(safe-area-inset-top));bottom:auto;width:auto;max-width:none;max-height:calc(100dvh - 1.5rem)}.floating-voice-row{grid-template-columns:minmax(0,1fr) auto auto;font-size:.9rem}}
+
+#floating-controls #floating-voices{display:flex;align-items:center;justify-content:center;gap:.12rem}
+#floating-controls #floating-voices .web-player-icon::before{font-size:1.15rem}
+
+#floating-controls #floating-voices{font-size:.85rem}
+#floating-controls #floating-voices .web-player-icon{font-size:1.1475rem}
+.web-player-font-ready #floating-controls #floating-voices .web-player-icon{font-size:0}
+#floating-controls #floating-voices .web-player-icon::before{font-size:.9775rem}

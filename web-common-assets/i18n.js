@@ -9,12 +9,13 @@
   }
   // Všetky statické texty webového rozhrania upravujte tu. Výrazy v {zátvorkách} zachovajte.
   const messages = {
+    floatingVoices: 'Hlasy',
     alphabetIntroHint: 'Vyberte si\nprvé písmeno\nv názve skladby',
     repertoireTitle: "Repertoár – Gojdičovci",
     repertoireAria: "Repertoár zboru",
     contentsTitle: "Obsah repertoára – Gojdičovci",
     contentsAria: "Obsah repertoára",
-    sortBy: "Zoskupuj podľa",
+    sortBy: "Zoskupuj podľa:",
     sortTitle: "Názvu skladby",
     sortAuthor: "Priezvisko autora",
     alphabetAria: "Prejsť na začiatočné písmeno",
@@ -128,9 +129,9 @@
     audioOutputNumber: 'Výstup {number}',
     downloadMidi: 'Stiahnuť MIDI',
     printScore: 'Tlačiť noty',
-    soundPiano: 'Zvuk: Grand Piano',
+    soundPiano: 'Zvuk: Salamander Grand Piano',
     soundTriangle: 'Zvuk: trojuholníkový signál',
-    pianoLicense: 'Licencia zvuku Grand Piano',
+    pianoLicense: 'Licencia zvuku Salamander Grand Piano',
     alphaLicense: 'Licencia alphaTab',
     alphaSoundLicense: 'Licencia klavírneho zvuku',
     seekNotes: 'Prejdite na iný takt kliknutím na označenú notu alebo posuvníkom Poloha.',
@@ -156,7 +157,7 @@
   const html = (key, values) => text(key,values).replace(/[&<>"']/g, character =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
   const voiceNames = () => ['soprano','alto','tenor','bass'].map(key => text(key));
-  const iconCodes = {'▶':'a','⏸':'b','⏴':'c','⏮':'d','⏹':'e','×':'f','↓':'g','⏱':'h','🔊':'i','🔇':'j','◎':'k','✎':'l'};
+  const iconCodes = {'▶':'a','⏸':'b','⏴':'c','⏮':'d','⏹':'e','×':'f','↓':'g','⏱':'h','🔊':'i','🔇':'j','◎':'k','✎':'l','☷':'m','▱':'n'};
   const iconHtml = symbol => '<span class="web-player-icon" data-font-code="'+iconCodes[symbol]+'" aria-hidden="true">'+symbol+'</span>';
   function setIcon(target,symbol) {
     const span=document.createElement('span');
@@ -176,7 +177,7 @@
   }
   function loadIconFont() {
     if (!document.fonts?.load) return;
-    document.fonts.load('16px "webPlayer"','abcdefghijkl').then(fonts => {
+    document.fonts.load('16px "webPlayer"','abcdefghijklmn').then(fonts => {
       if (fonts.length) document.documentElement.classList.add('web-player-font-ready');
     }).catch(() => {}); // Original symbols remain available if the font cannot load.
   }
@@ -212,6 +213,41 @@
     totalLabel.textContent=total ? String(total) : '–';
     button.title=text('jumpToBar');
     button.setAttribute('aria-label',text('jumpToCurrentBar',{current:printed,total:total || '–'}));
+  }
+  function installVoicesMenu(actions){
+    const floating=document.getElementById('floating-controls');
+    const trigger=document.createElement('button');trigger.type='button';trigger.id='floating-voices';trigger.innerHTML=iconHtml('☷')+'<span aria-hidden="true">&nbsp;/&nbsp;</span>'+iconHtml('▱')+'<span aria-hidden="true">&nbsp;/&nbsp;</span>'+iconHtml('🔊');trigger.title=text('floatingVoices');trigger.setAttribute('aria-label',text('floatingVoices'));
+    trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','floating-voices-menu');floating.prepend(trigger);
+    const panel=document.createElement('section');panel.id='floating-voices-menu';panel.className='floating-voices-menu';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',text('floatingVoices'));
+    const header=document.createElement('div');header.className='floating-voices-heading';
+    const title=document.createElement('strong');title.textContent=text('floatingVoices');
+    const close=document.createElement('button');close.type='button';setIcon(close,text('closeSymbol'));close.title=text('dismiss');close.setAttribute('aria-label',text('dismiss'));header.append(title,close);
+    const list=document.createElement('div');list.className='floating-voices-list';panel.append(header,list);document.body.append(panel);
+    let rows=[];
+    function refresh(){
+      const states=actions.tracks();trigger.disabled=!states.length;
+      if(rows.length!==states.length){
+        rows=states.map((state,index)=>{
+          const row=document.createElement('div');row.className='floating-voice-row';
+          const name=document.createElement('strong'),solo=document.createElement('button'),mute=document.createElement('button');solo.type=mute.type='button';
+          solo.dataset.trackSolo=String(index);mute.dataset.trackMute=String(index);
+          solo.onclick=()=>{actions.toggleSolo(index);refresh();};mute.onclick=()=>{actions.toggleMute(index);refresh();};row.append(name,solo,mute);return {row,name,solo,mute};
+        });
+        list.replaceChildren(...rows.map(item=>item.row));
+      }
+      states.forEach((state,index)=>{
+        const row=rows[index];row.name.textContent=state.name;
+        setLabeledIcon(row.solo,'◎',text('soloV1'));setLabeledIcon(row.mute,state.muted?'🔊':'🔇',text(state.muted?'unmute':'mute'));
+        row.solo.setAttribute('aria-pressed',String(state.solo));row.mute.setAttribute('aria-pressed',String(state.muted));
+        row.solo.setAttribute('aria-label',text(state.solo?'exitSoloVoice':'soloVoice',{voice:state.name}));row.mute.setAttribute('aria-label',text(state.muted?'unmuteVoice':'muteVoice',{voice:state.name}));
+      });
+    }
+    function hide(focus=false){panel.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus({preventScroll:true});}
+    trigger.onclick=()=>{if(!panel.hidden){hide();return;}refresh();panel.hidden=false;trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});};
+    close.onclick=()=>hide(true);
+    panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();hide(true);}});
+    document.addEventListener('pointerdown',event=>{if(!panel.hidden && !panel.contains(event.target) && !trigger.contains(event.target))hide();});
+    refresh();return {refresh,hide};
   }
   function installBarJump(actions) {
     barJumpTotal=actions.total;
@@ -576,5 +612,5 @@
     else if(document.getElementById('repertoire-data'))document.title=text('repertoireTitle');
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindWebPage,{once:true});else bindWebPage();
-  window.GojdicovciI18n = {text,html,voiceNames,initPage,applyBindings,prepareAudio,setIcon,setLabeledIcon,iconHtml,installBarJump,updateBarJump};
+  window.GojdicovciI18n = {text,html,voiceNames,initPage,applyBindings,prepareAudio,setIcon,setLabeledIcon,iconHtml,installBarJump,updateBarJump,installVoicesMenu};
 })();

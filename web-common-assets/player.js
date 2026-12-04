@@ -49,6 +49,10 @@
   }
 
   const {tracks, pianoSamples, bars, bpm, toGroup,barNumbers=bars.map((_,index)=>index+1)} = JSON.parse(document.getElementById('song-data').textContent);
+  // Derive sample choices from actual notes, including HTML exported with the old bank.
+  const salamanderPitches=Array.from({length:17},(_,index)=>36+index*3);
+  const requiredPianoSamples=pianoSamples.length ? [...new Set(tracks.flatMap(track=>track.map(([, ,pitch])=>salamanderPitches.reduce((nearest,note)=>Math.abs(note-pitch)<Math.abs(nearest-pitch)?note:nearest))))] : [];
+  for(const link of document.querySelectorAll('a[href*="klavir/LICENCIA.md"]'))link.href=new URL('klavir-salamander/LICENCIA.md',assetRoot).href;
   let piano;
   const groups = i18n.voiceNames();
   const floatingPlay = byId('floating-play');
@@ -60,7 +64,7 @@
     })));
   const length = Number(position.max);
   function createMeasureHighlights() {
-    const regions=new Map(),rectangles=[];
+    const regions=new Map(),rectangles=[],moments=new Map();
     const svgNS='http://www.w3.org/2000/svg';
     const bounds=(node,page)=>{
       const box=node.getBBox();
@@ -113,21 +117,27 @@
           const bar=1+Math.max(0,bars.findLastIndex(start=>start<=from+.000001));
           if (!regions.has(bar)) regions.set(bar,new Set());
           regions.get(bar).add(rect);
+          if(!moments.has(from))moments.set(from,new Map());
+          const counts=moments.get(from);counts.set(rect,(counts.get(rect)||0)+1);
         }
       }
     }
+    const timeline=[...moments].sort((a,b)=>a[0]-b[0]).map(([from,counts])=>({from,rect:[...counts].sort((a,b)=>b[1]-a[1])[0][0]}));
     let visible=new Set();
-    return bar=>{
-      const next=regions.get(bar) ?? new Set();
+    return (bar,value)=>{
+      // A MIDI bar can straddle two printed measures (pickups/repeats/custom meters).
+      // Select the printed region at the current performed moment, not their union.
+      const moment=bar && Number.isFinite(value) ? timeline.findLast(item=>item.from<=value+.000001) : null;
+      const next=moment ? new Set([moment.rect]) : (regions.get(bar) ?? new Set());
       for (const rect of visible) if (!next.has(rect)) rect.style.opacity='0';
       for (const rect of next) if (!visible.has(rect)) rect.style.opacity='1';
       visible=next;
     };
   }
   let measurePainter;
-  const highlightMeasure=bar=>{
+  const highlightMeasure=(bar,value)=>{
     if (!measurePainter && bar) measurePainter=createMeasureHighlights();
-    measurePainter?.(bar);
+    measurePainter?.(bar,value);
   };
   const rowForBar = new Map();
   for (const page of score.querySelectorAll('svg')) {
@@ -183,6 +193,20 @@
     if (voice.muted || voice.volume===0) parameter.setValueAtTime(0,time);
     else parameter.setTargetAtTime(voice.volume,time,.01);
   }
+  const trackVoices=tracks.map(()=>({muted:false,gain:null}));
+  let trackSolo=-1,trackSoloSnapshot,voicesMenu;
+  function clearTrackSolo(){
+    if(trackSoloSnapshot)voices.forEach((voice,index)=>Object.assign(voice,trackSoloSnapshot[index]));
+    trackSolo=-1;trackSoloSnapshot=undefined;
+  }
+  function updateTrackGains(){
+    trackVoices.forEach((state,index)=>{
+      if(!state.gain)return;
+      const group=voices[toGroup[index]];
+      const value=trackSolo>=0 ? (index===trackSolo?1:.10/Math.max(.001,group.volume)) : (state.muted?0:1);
+      state.gain.gain.cancelScheduledValues(audio.currentTime);state.gain.gain.setTargetAtTime(value,audio.currentTime,.01);
+    });
+  }
   let soloVoice = -1;
   let statesBeforeSolo;
   const voiceButtons = [];
@@ -197,6 +221,8 @@
       buttons.solo.setAttribute('aria-label',t(soloVoice===index?'exitSoloVoice':'soloVoice',{voice:groups[index]}));
       applyGain(voice);
     });
+    updateTrackGains();
+    voicesMenu?.refresh();
     draw(playing?now():beat);
   }
   groups.forEach((name,index)=>{
@@ -217,14 +243,16 @@
     voiceButtons.push({mute:button,solo,volume});
     button.setAttribute('aria-label',t('muteVoice',{voice:name}));
     solo.setAttribute('aria-label',t('soloVoice',{voice:name}));
-    volume.oninput=()=>{ voice.volume=Number(volume.value)/100; applyGain(voice); };
+    volume.oninput=()=>{ clearTrackSolo();voice.volume=Number(volume.value)/100;refreshMixer(); };
     button.onclick=()=>{
+      clearTrackSolo();
       soloVoice=-1;
       statesBeforeSolo=undefined;
       voice.muted=!voice.muted;
       refreshMixer();
     };
     solo.onclick=()=>{
+      clearTrackSolo();
       if(soloVoice===index){
         voices.forEach((item,i)=>{
           item.muted=statesBeforeSolo[i].muted;
@@ -265,7 +293,7 @@
   function draw(value, follow=false) {
     position.value=value;
     const bar=1+Math.max(0,bars.findLastIndex(start=>start<=value));
-    highlightMeasure(playing ? bar : 0);
+    highlightMeasure(playing ? bar : 0,value);
     i18n.updateBarJump(bar,length>0?value/length:0);
     const changedBar = bar !== currentBar;
     if (changedBar) {
@@ -276,7 +304,7 @@
     for (const {node} of noteHeads) node.classList.remove('active');
     for (const {node, timing: [from, to, track]} of noteHeads) {
       const voice = voices[toGroup[track]];
-      const active = playing && value >= from && value < to && !voice.muted && voice.volume > 0;
+      const active = playing && value >= from && value < to && !voice.muted && voice.volume > 0 && (trackSolo>=0 || !trackVoices[track].muted);
       if (active) node.classList.add('active');
       if (follow && active) sounding.push(node);
     }
@@ -332,13 +360,13 @@
       const envelope=audio.createGain();
 
 
-      sound.connect(envelope).connect(voices[toGroup[index]].gain);
+      sound.connect(envelope).connect(trackVoices[index].gain);
       envelope.gain.setValueAtTime(0,on);
       const attack=Math.min(.018,(off-on)/2);
       envelope.gain.linearRampToValueAtTime(pianoSamples.length ? .24 : .085,on+attack);
-      envelope.gain.setTargetAtTime(0,off,.065);
+      envelope.gain.setTargetAtTime(0,off,pianoSamples.length ? .12 : .065);
       sound.start(on);
-      sound.stop(off+.28);
+      sound.stop(off+(pianoSamples.length ? .6 : .28));
       sound.onended=()=>{ sound.disconnect(); envelope.disconnect(); };
       scheduled.push(sound);
     }));
@@ -347,8 +375,8 @@
     tick();
   }
   async function fetchPianoSamples() {
-    return Promise.all(pianoSamples.map(async pitch => {
-      const response = await fetch(new URL('klavir/'+pitch+'.m4a', assetRoot), {
+    return Promise.all(requiredPianoSamples.map(async pitch => {
+      const response = await fetch(new URL('klavir-salamander/'+pitch+'.m4a', assetRoot), {
         signal: AbortSignal.timeout(20000)
       });
       if (!response.ok) throw new Error(t('errorPianoSample',{status:response.status}));
@@ -375,6 +403,10 @@
           voice.gain.connect(audio.destination);
         });
       }
+      trackVoices.forEach((state,index)=>{
+        if(!state.gain || state.context!==audio){state.gain=audio.createGain();state.context=audio;state.gain.connect(voices[toGroup[index]].gain);}
+      });
+      updateTrackGains();
       // Request output and queue silence while still handling the user's click.
       const context = audio;
       activation = i18n.prepareAudio(context);
@@ -426,6 +458,26 @@
     pause:()=>pause(),
     seek:bar=>pause(bars[bar-1]),
     play:()=>{if(!playing) return togglePlayback();}
+  });
+  voicesMenu=i18n.installVoicesMenu({
+    tracks:()=>trackVoices.map((state,index)=>{
+      const group=toGroup[index],parts=toGroup.filter(value=>value===group).length,part=toGroup.slice(0,index+1).filter(value=>value===group).length;
+      return {name:parts>1?t('trackName',{voice:groups[group],number:part}):groups[group],muted:trackSolo>=0?false:(state.muted||voices[group].muted),solo:trackSolo===index};
+    }),
+    toggleMute:index=>{
+      clearTrackSolo();
+      const group=toGroup[index];
+      if(voices[group].muted){trackVoices.forEach((state,i)=>{if(toGroup[i]===group)state.muted=true;});voices[group].muted=false;}
+      trackVoices[index].muted=!trackVoices[index].muted;refreshMixer();
+    },
+    toggleSolo:index=>{
+      if(trackSolo===index){clearTrackSolo();}else{
+        if(soloVoice>=0 && statesBeforeSolo){voices.forEach((voice,i)=>Object.assign(voice,statesBeforeSolo[i]));soloVoice=-1;statesBeforeSolo=undefined;}
+        if(trackSolo<0)trackSoloSnapshot=voices.map(voice=>({volume:voice.volume,muted:voice.muted}));
+        trackSolo=index;voices.forEach(voice=>{voice.muted=false;if(!voice.volume)voice.volume=.75;});
+      }
+      refreshMixer();
+    }
   });
   byId('reset').onclick=()=>seek(0);
   position.oninput=()=>seek(Number(position.value));

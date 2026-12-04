@@ -13,5 +13,8 @@ i = Hlasitost (volume-high)
 j = Stisit (volume-xmark)
 k = Solo (bullseye)
 l = Nová hodnota (pen-to-square)
+m = Hlasy (sliders)
+n = Hlasy (layer-group)
+i = Hlasy – reproduktor (volume-high; existujúci znak)
 
 Pri publikovani prilozte webPlayer-LICENSE.txt.

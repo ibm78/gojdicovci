@@ -1,0 +1,81 @@
+{
+  "name": "Salamander Grand Piano V3 – Yamaha C5",
+  "author": "Alexander Holm",
+  "license": "CC BY 3.0",
+  "source": "https://github.com/sfzinstruments/SalamanderGrandPiano",
+  "velocityLayer": 8,
+  "sampleRate": 44100,
+  "channels": 2,
+  "maxSeconds": 8,
+  "samples": [
+    {
+      "pitch": 36,
+      "bytes": 130116
+    },
+    {
+      "pitch": 39,
+      "bytes": 130119
+    },
+    {
+      "pitch": 42,
+      "bytes": 130092
+    },
+    {
+      "pitch": 45,
+      "bytes": 130145
+    },
+    {
+      "pitch": 48,
+      "bytes": 130050
+    },
+    {
+      "pitch": 51,
+      "bytes": 130038
+    },
+    {
+      "pitch": 54,
+      "bytes": 130067
+    },
+    {
+      "pitch": 57,
+      "bytes": 130057
+    },
+    {
+      "pitch": 60,
+      "bytes": 130059
+    },
+    {
+      "pitch": 63,
+      "bytes": 130012
+    },
+    {
+      "pitch": 66,
+      "bytes": 129911
+    },
+    {
+      "pitch": 69,
+      "bytes": 129980
+    },
+    {
+      "pitch": 72,
+      "bytes": 129867
+    },
+    {
+      "pitch": 75,
+      "bytes": 129799
+    },
+    {
+      "pitch": 78,
+      "bytes": 129847
+    },
+    {
+      "pitch": 81,
+      "bytes": 129909
+    },
+    {
+      "pitch": 84,
+      "bytes": 101795
+    }
+  ],
+  "soundfontBytes": 24000448
+}
