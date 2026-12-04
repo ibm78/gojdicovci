@@ -124,6 +124,7 @@ body.following{padding-bottom:100vh}
  #floating-controls{grid-template-columns:repeat(4,3rem);grid-template-rows:repeat(2,3rem)}
  #floating-controls #floating-voices{grid-column:1;grid-row:1;width:3rem;height:3rem}
  #floating-controls #floating-voices>span:not(.web-player-icon){display:none}
+ #floating-controls #floating-voices>.web-player-icon~.web-player-icon{display:none}
  #floating-controls #floating-voices{gap:.15rem}
  #floating-controls #floating-bar{grid-column:1;grid-row:2;width:3rem;height:3rem;font-size:1.25rem;gap:.1rem}
  #floating-controls #floating-bar .bar-jump-total{font-size:.7rem}
