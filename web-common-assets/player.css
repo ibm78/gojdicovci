@@ -119,15 +119,18 @@ body.following{padding-bottom:100vh}
 .web-player-font-ready #floating-controls #floating-voices .web-player-icon{font-size:0}
 #floating-controls #floating-voices .web-player-icon::before{font-size:.9775rem}
 
-/* Compact landscape layout: voice/jump controls left of the six transport buttons. */
+/* Compact landscape layout: two rows, navigation followed by transport actions. */
 @media(orientation:landscape) and (max-height:500px){
- #floating-controls{grid-template-columns:repeat(4,3rem);grid-template-rows:repeat(3,3rem)}
- #floating-controls #floating-voices{grid-column:1 / 3;grid-row:1}
- #floating-controls #floating-bar{grid-column:1 / 3;grid-row:2 / 4}
- #floating-controls #previous-bar{grid-column:3;grid-row:1}
- #floating-controls [data-close-player],#floating-controls .return-link{grid-column:4;grid-row:1}
- #floating-controls #previous-two-bars{grid-column:3;grid-row:2}
- #floating-controls #floating-reset{grid-column:4;grid-row:2}
- #floating-controls #previous-three-bars{grid-column:3;grid-row:3}
- #floating-controls #floating-play{grid-column:4;grid-row:3}
+ #floating-controls{grid-template-columns:repeat(4,3rem);grid-template-rows:repeat(2,3rem)}
+ #floating-controls #floating-voices{grid-column:1;grid-row:1;width:3rem;height:3rem}
+ #floating-controls #floating-voices>span:not(.web-player-icon){display:none}
+ #floating-controls #floating-voices{gap:.15rem}
+ #floating-controls #floating-bar{grid-column:1;grid-row:2;width:3rem;height:3rem;font-size:1.25rem;gap:.1rem}
+ #floating-controls #floating-bar .bar-jump-total{font-size:.7rem}
+ #floating-controls #previous-three-bars{grid-column:2;grid-row:1}
+ #floating-controls #previous-two-bars{grid-column:3;grid-row:1}
+ #floating-controls #previous-bar{grid-column:4;grid-row:1}
+ #floating-controls #floating-reset{grid-column:2;grid-row:2}
+ #floating-controls #floating-play{grid-column:3;grid-row:2}
+ #floating-controls [data-close-player],#floating-controls .return-link{grid-column:4;grid-row:2}
 }
